@@ -47,11 +47,29 @@ function App() {
       }
 
       const result = await response.json();
-      setData([...data, result]);
+      setData((prevData) => [...prevData, result]);
       setNewItem('');
     } catch (err) {
       setError('Error adding item: ' + err.message);
       console.error('Error adding item:', err);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      const response = await fetch(`/api/items/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete item');
+      }
+
+      setData((prevData) => prevData.filter((item) => item.id !== id));
+      setError(null);
+    } catch (err) {
+      setError('Error deleting item: ' + err.message);
+      console.error('Error deleting item:', err);
     }
   };
 
@@ -84,7 +102,12 @@ function App() {
             <ul>
               {data.length > 0 ? (
                 data.map((item) => (
-                  <li key={item.id}>{item.name}</li>
+                  <li key={item.id}>
+                    <span>{item.name}</span>
+                    <button type="button" onClick={() => handleDelete(item.id)}>
+                      Delete
+                    </button>
+                  </li>
                 ))
               ) : (
                 <p>No items found. Add some!</p>
